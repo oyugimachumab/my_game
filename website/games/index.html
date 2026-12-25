@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Games · Benjamin Machuma</title>
+  <meta name="description" content="Browser games made by Benjamin Machuma. Play them free, no download.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">Benjamin Machuma</a>
+      <nav class="nav">
+        <a href="/">About</a>
+        <a href="/projects/">Projects</a>
+        <a href="/games/" aria-current="page">Games</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1 class="page-title">Games</h1>
+    <p class="page-intro">Games I've made. They all run in your browser, on a computer or a phone.</p>
+
+    <!-- To add a game: put its files in a new folder inside /games/ (e.g. /games/my-new-game/
+         with its own index.html), then copy a card below and point it at that folder. -->
+    <div class="cards">
+
+      <a class="card" href="/games/hedge-hop-golf/">
+        <div class="thumb" style="background-image:url('/games/hedge-hop-golf/golf-start-background.png')"></div>
+        <div class="body">
+          <h3>Hedge Hop Golf</h3>
+          <p>Five leafy mini golf courses. Chip over hedges, dodge moving bushes, skip the ponds and grab every coin.</p>
+          <div class="tags"><span>Mini golf</span><span>5 courses</span></div>
+        </div>
+      </a>
+
+      <div class="card placeholder">
+        <div class="thumb"></div>
+        <div class="body">
+          <h3>More coming soon</h3>
+          <p>Next game in the works.</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span id="year">2026</span> Benjamin Machuma</div>
+  </footer>
+
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

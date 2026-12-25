@@ -1,0 +1,344 @@
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #1a1a1a;
+    color: white;
+    font-family: sans-serif;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #startScreen {
+    text-align: center;
+  }
+
+  #game {
+    width: min(100vw, 100vh);
+    height: auto;
+    touch-action: none;
+  }
+</style>
+
+<div id="startScreen">
+  <h1>Mini Golf</h1>
+  <p>Welcome! Ready to play?</p>
+  <button id="joinButton">Join Game</button>
+</div>
+
+<canvas id="game" width="800" height="800" style="display: none;"></canvas>
+
+<script>
+  // ===== Game setup =====
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+
+  const background = new Image();
+  background.src = "golf-start-background.png";
+
+  const startX = 685;
+  const startY = 669;
+
+  // The ball: position (x, y), size, and speed (vx, vy)
+  const ball = {
+    x: startX,
+    y: startY,
+    radius: 5,
+    vx: 0,
+    vy: 0,
+    z: 0,     // height above the ground
+    vz: 0     // up/down speed
+  };
+
+  const hole = {
+    x: 175,
+    y: 154,
+    radius: 8
+  };
+
+   const walls = [
+    { x: 0, y: 0, width: 800, height: 75, tall: true },     // top hedge
+    { x: 0, y: 715, width: 800, height: 85, tall: true },   // bottom hedge
+    { x: 0, y: 0, width: 75, height: 800, tall: true },     // left hedge
+    { x: 729, y: 0, width: 71, height: 800, tall: true }    // right hedge
+  ];
+  const showColliders = false;  // true = show red boxes
+
+  // ===== Game settings (try changing these!) =====
+  const friction = 0.95;      // how fast the ball slows down (closer to 1 = rolls longer)
+  const bounciness = 0.8;     // how much speed is kept after hitting a wall
+  const maxPull = 120;        // the furthest you can pull back
+  const power = 0.12;         // how hard the ball is hit
+  const maxHoleSpeed = 5;     // faster than this and the ball skips over the hole
+  const launchPoint = 0.75;   // pull past 75% power to launch the ball
+  const launchHeight = 6;     // how high it jumps
+  const gravity = 0.35;       // how fast it falls back down
+  const airFriction = 0.98;  // the ball barely slows in the air
+
+  // ===== Game state =====
+  let strokes = 0;
+  let isAiming = false;
+  let aimX = 0;
+  let aimY = 0;
+  let holeFinished = false;
+
+  // ===== Helpers =====
+  function getSpeed() {
+    return Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+  }
+  function isInAir() {
+    return ball.z > 0 || ball.vz > 0;
+  }
+
+  function isBallInHole() {
+    const dx = ball.x - hole.x;
+    const dy = ball.y - hole.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    return distance < hole.radius;
+  }
+
+  // Convert mouse position from screen size to game size (800 x 800)
+  function getMousePos(event) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - rect.left) * (canvas.width / rect.width),
+      y: (event.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+
+  function resetHole() {
+    ball.x = startX;
+    ball.y = startY;
+    ball.vx = 0;
+    ball.vy = 0;
+    ball.z = 0;
+    ball.vz = 0;
+    strokes = 0;
+    holeFinished = false;
+  }
+
+  // ===== Aiming and shooting =====
+  canvas.addEventListener("pointerdown", function (event) {
+    if (holeFinished) {
+      resetHole();
+      return;
+    }
+    if (getSpeed() > 0 || isInAir()) return;
+    const pos = getMousePos(event);
+    const dx = pos.x - ball.x;
+    const dy = pos.y - ball.y;
+    if (Math.sqrt(dx * dx + dy * dy) < 40) {  // must start the drag near the ball
+      isAiming = true;
+      aimX = pos.x;
+      aimY = pos.y;
+    }
+  });
+
+  window.addEventListener("pointermove", function (event) {
+    if (!isAiming) return;
+    const pos = getMousePos(event);
+    aimX = pos.x;
+    aimY = pos.y;
+  });
+
+  window.addEventListener("pointerup", function () {
+    if (!isAiming) return;
+    isAiming = false;
+
+    // Pull back = shoot the opposite way, like a slingshot
+    let pullX = ball.x - aimX;
+    let pullY = ball.y - aimY;
+    const pull = Math.sqrt(pullX * pullX + pullY * pullY);
+
+    if (pull < 5) return;  // tiny drag = cancel the shot
+
+    if (pull > maxPull) {
+      pullX = pullX * (maxPull / pull);
+      pullY = pullY * (maxPull / pull);
+    }
+
+    ball.vx = pullX * power;
+    ball.vy = pullY * power;
+    if (pull >= maxPull * launchPoint) {
+      ball.vz = launchHeight;
+    }
+    strokes = strokes + 1;
+  });
+
+  // ===== Physics =====
+  function update() {
+    if (holeFinished) return;
+
+    // Move the ball
+    ball.x = ball.x + ball.vx;
+    ball.y = ball.y + ball.vy;
+
+    // Height: rise and fall
+    if (isInAir()) {
+      ball.z = ball.z + ball.vz;
+      ball.vz = ball.vz - gravity;
+
+      if (ball.z <= 0) {
+        ball.z = 0;
+        if (ball.vz < -2) {
+          ball.vz = -ball.vz * 0.35;  // small hop when landing hard
+        } else {
+          ball.vz = 0;
+        }
+      }
+    }
+
+    // Slow it down (much less in the air)
+    if (isInAir()) {
+      ball.vx = ball.vx * airFriction;
+      ball.vy = ball.vy * airFriction;
+    } else {
+      ball.vx = ball.vx * friction;
+      ball.vy = ball.vy * friction;
+    }
+
+    // Stop completely when very slow (only on the ground)
+    if (!isInAir() && getSpeed() < 0.05) {
+      ball.vx = 0;
+      ball.vy = 0;
+    }
+
+    // Bounce off walls
+    for (const wall of walls) {
+            if (isInAir() && !wall.tall) continue;  // flying over a low obstacle
+      const closestX = Math.max(wall.x, Math.min(ball.x, wall.x + wall.width));
+      const closestY = Math.max(wall.y, Math.min(ball.y, wall.y + wall.height));
+      const dx = ball.x - closestX;
+      const dy = ball.y - closestY;
+
+      if (dx * dx + dy * dy < ball.radius * ball.radius) {
+        // How far the ball has sunk into each side of the wall
+        const overlapLeft = ball.x + ball.radius - wall.x;
+        const overlapRight = wall.x + wall.width - (ball.x - ball.radius);
+        const overlapTop = ball.y + ball.radius - wall.y;
+        const overlapBottom = wall.y + wall.height - (ball.y - ball.radius);
+
+        const smallestX = Math.min(overlapLeft, overlapRight);
+        const smallestY = Math.min(overlapTop, overlapBottom);
+
+        if (smallestX < smallestY) {
+          // Hit a side: push out sideways, flip left/right direction
+          if (overlapLeft < overlapRight) ball.x = ball.x - overlapLeft;
+          else ball.x = ball.x + overlapRight;
+          ball.vx = -ball.vx * bounciness;
+        } else {
+          // Hit top or bottom: push out up/down, flip up/down direction
+          if (overlapTop < overlapBottom) ball.y = ball.y - overlapTop;
+          else ball.y = ball.y + overlapBottom;
+          ball.vy = -ball.vy * bounciness;
+        }
+      }
+    }
+
+    // In the hole? (only if slow enough)
+    if (!isInAir() && isBallInHole() && getSpeed() < maxHoleSpeed) {
+      holeFinished = true;
+      ball.x = hole.x;
+      ball.y = hole.y;
+      ball.vx = 0;
+      ball.vy = 0;
+    }
+  }
+
+  // ===== Drawing =====
+  function draw() {
+    ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
+
+      if (showColliders) {
+      ctx.fillStyle = "rgba(255, 0, 0, 0.4)";
+      for (const wall of walls) {
+        ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
+      }
+      ctx.beginPath();
+      ctx.arc(hole.x, hole.y, hole.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = "red";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Aim line: shows direction and power of the shot
+    if (isAiming) {
+      let pullX = ball.x - aimX;
+      let pullY = ball.y - aimY;
+      const pull = Math.sqrt(pullX * pullX + pullY * pullY);
+      if (pull > maxPull) {
+        pullX = pullX * (maxPull / pull);
+        pullY = pullY * (maxPull / pull);
+      }
+      ctx.beginPath();
+      ctx.moveTo(ball.x, ball.y);
+      ctx.lineTo(ball.x + pullX, ball.y + pullY);
+      ctx.strokeStyle = pull >= maxPull * launchPoint ? "orange" : "white";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Ball (hidden once it drops in the hole)
+    if (!holeFinished) {
+      // Shadow on the ground
+      ctx.beginPath();
+      ctx.ellipse(ball.x, ball.y, ball.radius, ball.radius * 0.6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+      ctx.fill();
+
+      // The ball, lifted by its height and bigger when higher
+      const size = ball.radius * (1 + ball.z / 100);
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y - ball.z, size, 0, Math.PI * 2);
+      ctx.fillStyle = "white";
+      ctx.fill();
+      ctx.strokeStyle = "black";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Stroke counter
+    ctx.fillStyle = "white";
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText("Strokes: " + strokes, 95, 110);
+
+    // Win message
+    if (holeFinished) {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+      ctx.fillRect(150, 330, 500, 140);
+      ctx.fillStyle = "white";
+      ctx.textAlign = "center";
+      ctx.font = "bold 40px sans-serif";
+      ctx.fillText("In the hole! 🎉", 400, 390);
+      ctx.font = "24px sans-serif";
+      ctx.fillText("Strokes: " + strokes + "  —  click to play again", 400, 435);
+      ctx.textAlign = "left";
+    }
+  }
+
+  // ===== Game loop: runs about 60 times per second =====
+  function gameLoop() {
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+  }
+
+  background.onload = function () {
+    gameLoop();
+  };
+
+  // ===== Start screen =====
+  const button = document.getElementById("joinButton");
+  const startScreen = document.getElementById("startScreen");
+
+  button.addEventListener("click", function () {
+    startScreen.style.display = "none";
+    canvas.style.display = "block";
+  });
+</script>

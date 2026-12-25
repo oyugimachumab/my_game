@@ -1,0 +1,192 @@
+/* ===== Shared styles for benjaminmachuma.com ===== */
+
+:root {
+  --bg: #faf8f3;
+  --surface: #ffffff;
+  --ink: #1d2420;
+  --muted: #5d6862;
+  --line: #e4e0d6;
+  --accent: #2f7d4f;
+  --accent-soft: #e3f0e7;
+  --radius: 14px;
+  --max: 880px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141816;
+    --surface: #1c221f;
+    --ink: #eef2ef;
+    --muted: #a3aea8;
+    --line: #2c3430;
+    --accent: #6cc58f;
+    --accent-soft: #1f3328;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+a { color: var(--accent); }
+a:hover { text-decoration-thickness: 2px; }
+
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ----- Header / nav ----- */
+.site-header {
+  border-bottom: 1px solid var(--line);
+}
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 18px;
+  padding-bottom: 18px;
+  flex-wrap: wrap;
+}
+.logo {
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+.nav { display: flex; gap: 6px; }
+.nav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+.nav a:hover { color: var(--ink); background: var(--accent-soft); }
+.nav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+
+/* ----- Page sections ----- */
+main.wrap { padding-top: 56px; padding-bottom: 72px; }
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-bottom: 56px;
+}
+.avatar {
+  flex: none;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 44px;
+  font-weight: 700;
+  object-fit: cover;
+}
+.hero h1 {
+  margin: 0 0 6px;
+  font-size: clamp(32px, 6vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.hero .tagline { margin: 0; color: var(--muted); font-size: 19px; }
+
+h1.page-title {
+  font-size: clamp(30px, 5vw, 40px);
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+}
+.page-intro { color: var(--muted); margin: 0 0 40px; }
+
+section + section { margin-top: 48px; }
+h2 {
+  font-size: 22px;
+  margin: 0 0 14px;
+  letter-spacing: -0.01em;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0;
+  margin: 18px 0 0;
+  list-style: none;
+}
+.links a {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+}
+.links a:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ----- Cards (projects + games) ----- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition: transform .15s ease, border-color .15s ease;
+}
+a.card:hover { transform: translateY(-3px); border-color: var(--accent); }
+.card .thumb {
+  aspect-ratio: 16 / 9;
+  background: var(--accent-soft) center / cover no-repeat;
+}
+.card .body { padding: 16px 18px 18px; }
+.card h3 { margin: 0 0 6px; font-size: 18px; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.card .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.card .tags span {
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.card.placeholder { border-style: dashed; }
+
+/* ----- Footer ----- */
+.site-footer {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.site-footer .wrap { padding-top: 24px; padding-bottom: 32px; }
+
+/* ----- Small screens ----- */
+@media (max-width: 600px) {
+  .hero { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .avatar { width: 96px; height: 96px; font-size: 34px; }
+  main.wrap { padding-top: 36px; }
+}

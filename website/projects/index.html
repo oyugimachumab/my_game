@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects · Benjamin Machuma</title>
+  <meta name="description" content="Projects by Benjamin Machuma.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">Benjamin Machuma</a>
+      <nav class="nav">
+        <a href="/">About</a>
+        <a href="/projects/" aria-current="page">Projects</a>
+        <a href="/games/">Games</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1 class="page-title">Projects</h1>
+    <p class="page-intro">Things I've built, worked on, or am working on now.</p>
+
+    <!-- EDIT: copy one <a class="card">…</a> block for each project.
+         The href can link to a GitHub repo, a live demo, or a page on this site. -->
+    <div class="cards">
+
+      <a class="card" href="/games/hedge-hop-golf/">
+        <div class="thumb" style="background-image:url('/games/hedge-hop-golf/golf-start-background.png')"></div>
+        <div class="body">
+          <h3>Hedge Hop Golf</h3>
+          <p>A mini golf game with five courses, moving hedges, ponds and coins. Built with HTML canvas and JavaScript.</p>
+          <div class="tags"><span>JavaScript</span><span>Canvas</span><span>Game</span></div>
+        </div>
+      </a>
+
+      <div class="card placeholder">
+        <div class="thumb"></div>
+        <div class="body">
+          <h3>[Project name]</h3>
+          <p>[What it is, what you built, and what you learned.]</p>
+          <div class="tags"><span>[Tool]</span><span>[Tool]</span></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span id="year">2026</span> Benjamin Machuma</div>
+  </footer>
+
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
