@@ -2,6 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "game", "runtimeExecutable": "node", "runtimeArgs": ["server.js"], "port": 3000 },
-    { "name": "website", "runtimeExecutable": "node", "runtimeArgs": ["-e", "const e=require('express');const p=require('path');const a=e();a.use(e.static('website'));a.use((q,r)=>r.status(404).sendFile(p.resolve('website/404.html')));a.listen(3001,()=>console.log('http://localhost:3001'))"], "port": 3001 }
+    { "name": "website", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "5174", "--bind", "127.0.0.1", "--directory", "../benjaminmachuma_website"], "port": 5174 }
   ]
 }
